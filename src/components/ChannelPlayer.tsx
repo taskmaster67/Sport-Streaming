@@ -42,6 +42,36 @@ function useMediaControls(ref: React.RefObject<HTMLVideoElement | null>, muted: 
   }, [ref, playing]);
 }
 
+// Older Safari only has the webkit-prefixed full-screen API, and on iPhone
+// only a <video> can go full screen.
+type FullscreenEl = HTMLElement & { webkitRequestFullscreen?: () => void };
+type FullscreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+type FullscreenDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+
+function fullscreenElement() {
+  const d = document as FullscreenDoc;
+  return d.fullscreenElement ?? d.webkitFullscreenElement ?? null;
+}
+
+function exitFullscreen() {
+  const d = document as FullscreenDoc;
+  if (d.exitFullscreen) d.exitFullscreen().catch(() => undefined);
+  else d.webkitExitFullscreen?.();
+}
+
+// Phones: turn the video sideways in full screen. Browsers that don't allow it just ignore this.
+type LockableOrientation = ScreenOrientation & { lock?: (o: string) => Promise<void> };
+function lockLandscape() {
+  (screen.orientation as LockableOrientation | undefined)?.lock?.('landscape').catch(() => undefined);
+}
+function unlockOrientation() {
+  try {
+    screen.orientation?.unlock?.();
+  } catch {
+    /* not supported */
+  }
+}
+
 function MediaVideo({
   stream,
   mirrored,
@@ -93,11 +123,35 @@ export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre
     return () => window.clearInterval(t);
   }, [live]);
 
+  // `fakeFull` covers the window with the player where the browser has no
+  // full-screen API for it (iPhone with no video yet).
+  const [fakeFull, setFakeFull] = useState(false);
+
   useEffect(() => {
-    const sync = () => setFullscreen(document.fullscreenElement === wrapRef.current);
+    const sync = () => {
+      const on = fullscreenElement() === wrapRef.current;
+      setFullscreen(on);
+      if (!on) unlockOrientation();
+    };
     document.addEventListener('fullscreenchange', sync);
-    return () => document.removeEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      document.removeEventListener('webkitfullscreenchange', sync);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!fakeFull) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFakeFull(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [fakeFull]);
 
   useEffect(() => {
     if (!hint) return;
@@ -135,9 +189,27 @@ export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre
   };
 
   const toggleFullscreen = () => {
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else wrapRef.current?.requestFullscreen?.().catch(() => undefined);
+    if (fakeFull) return setFakeFull(false);
+    if (fullscreenElement()) return exitFullscreen();
+    const wrap = wrapRef.current as FullscreenEl | null;
+    if (!wrap) return;
+    if (wrap.requestFullscreen) {
+      wrap.requestFullscreen().then(lockLandscape, () => setFakeFull(true));
+      return;
+    }
+    if (wrap.webkitRequestFullscreen) {
+      wrap.webkitRequestFullscreen();
+      return;
+    }
+    // iPhone: only a <video> can go full screen, in Safari's own player.
+    const video = wrap.querySelector('video') as FullscreenVideo | null;
+    if (video?.webkitEnterFullscreen && video.readyState > 0) {
+      video.webkitEnterFullscreen();
+      return;
+    }
+    setFakeFull(true);
   };
+  const isFull = fullscreen || fakeFull;
 
   const ctrl =
     'flex h-11 w-11 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/15 hover:text-white';
@@ -160,7 +232,9 @@ export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre
   return (
     <div
       ref={wrapRef}
-      className="group/player relative aspect-video w-full overflow-hidden bg-black"
+      className={`group/player overflow-hidden bg-black ${
+        fakeFull ? 'fixed inset-0 z-[100] h-[100dvh] w-screen' : 'relative aspect-video w-full'
+      }`}
       onDoubleClick={toggleFullscreen}
     >
       {media ? (
@@ -272,8 +346,8 @@ export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre
             <RectangleHorizontal className="h-5 w-5" />
           </button>
         )}
-        <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} className={ctrl}>
-          {fullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+        <button type="button" onClick={toggleFullscreen} aria-label={isFull ? 'Exit full screen' : 'Full screen'} className={ctrl}>
+          {isFull ?<Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
         </button>
       </div>
     </div>
