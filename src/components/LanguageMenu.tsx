@@ -112,7 +112,7 @@ export function LanguageMenu({ value, options, onChange, variant = 'full', class
           onKeyDown={onListKeyDown}
           className="animate-fade-in absolute right-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-xl border border-white/12 bg-surface-elevated/98 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl focus:outline-none"
         >
-          <li className="px-2.5 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-wider text-text-muted" aria-hidden="true">
+          <li className="px-2.5 pb-1.5 pt-1 text-sm text-text-secondary" aria-hidden="true">
             Commentary
           </li>
           {options.map((lang, idx) => {

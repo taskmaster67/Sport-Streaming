@@ -48,7 +48,7 @@ function ChipRow({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <span className="w-20 shrink-0 text-xs font-bold uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="w-20 shrink-0 text-sm font-medium text-text-secondary">{label}</span>
       <div role="group" aria-label={label} className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
         {[null, ...options].map((o) => (
           <FilterChip key={o ?? 'any'} active={value === o} onClick={() => onChange(o)}>
@@ -74,7 +74,7 @@ function FilterBar({ channels, filters, onChange }: { channels: Channel[]; filte
 function NoMatches({ onClear }: { onClear: () => void }) {
   return (
     <div className="mt-5 rounded-2xl border border-white/[0.08] bg-surface px-6 py-12 text-center">
-      <p className="text-base font-semibold text-white">No live channels match these filters</p>
+      <p className="text-lg font-semibold tracking-tight text-white md:text-2xl">No live channels match these filters</p>
       <button type="button" onClick={onClear} className="mt-4 inline-flex h-11 items-center rounded-lg bg-white/[0.08] px-5 text-sm font-bold text-white hover:bg-white/[0.14]">
         Clear filters
       </button>
@@ -113,7 +113,6 @@ export function BrowseView({ channels, sport, followedIds, onToggleFollow }: Bro
   if (!category) {
     return (
       <div className="mx-auto max-w-[1480px] px-4 py-8 md:px-10">
-        <span className="horizon-rule" aria-hidden="true" />
         <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white md:text-4xl">Browse</h1>
         <p className="mt-2 text-sm text-text-secondary md:text-base">
           {channels.filter((c) => c.live).length} channels live right now across {CATEGORIES.length} sports.
@@ -128,7 +127,7 @@ export function BrowseView({ channels, sport, followedIds, onToggleFollow }: Bro
         </div>
 
         <div className="mt-12 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-xl font-extrabold tracking-tight text-white md:text-2xl">All live channels</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-white md:text-2xl">All live channels</h2>
           <SortControl value={sort} onChange={setSort} />
         </div>
         {liveAll.length === 0 ? (
@@ -163,7 +162,7 @@ export function BrowseView({ channels, sport, followedIds, onToggleFollow }: Bro
           </a>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-white md:text-5xl">{category.label}</h1>
           <p className="mt-1 text-sm text-white/80 md:text-base">
-            {stats.liveCount > 0 ? `${formatCount(stats.viewers)} watching · ${stats.liveCount} live channels` : 'No one is live right now'}
+            {stats.liveCount > 0 ? `${formatCount(stats.viewers)} watching across ${stats.liveCount} live ${stats.liveCount === 1 ? 'channel' : 'channels'}` : 'No one is live right now'}
           </p>
         </div>
       </div>
@@ -179,7 +178,7 @@ export function BrowseView({ channels, sport, followedIds, onToggleFollow }: Bro
         ) : live.length > 0 ? (
           <>
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-white md:text-2xl">Live channels</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-white md:text-2xl">Live channels</h2>
               <SortControl value={sort} onChange={setSort} />
             </div>
             <div className="mt-5 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -204,7 +203,7 @@ export function BrowseView({ channels, sport, followedIds, onToggleFollow }: Bro
 
         {offline.length > 0 && (
           <section className="mt-12" aria-labelledby="offline-h">
-            <h2 id="offline-h" className="font-display text-xl font-extrabold tracking-tight text-white md:text-2xl">
+            <h2 id="offline-h" className="text-lg font-semibold tracking-tight text-white md:text-2xl">
               More {category.label.toLowerCase()} channels
             </h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -215,7 +214,7 @@ export function BrowseView({ channels, sport, followedIds, onToggleFollow }: Bro
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-white">{c.name}</span>
                       <span className="block truncate text-xs text-text-secondary">
-                        {formatCount(c.followers)} followers{c.nextStream ? ` · Next: ${c.nextStream}` : ''}
+                        {formatCount(c.followers)} followers{c.nextStream ? `, next stream ${c.nextStream.replace(/^Tonight/, 'tonight')}` : ''}
                       </span>
                     </span>
                   </a>
@@ -246,7 +245,6 @@ export function FollowingView({
 
   return (
     <div className="mx-auto max-w-[1480px] px-4 py-8 md:px-10">
-      <span className="horizon-rule" aria-hidden="true" />
       <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white md:text-4xl">Following</h1>
       <p className="mt-2 text-sm text-text-secondary md:text-base">
         {followed.length === 0
@@ -256,7 +254,7 @@ export function FollowingView({
 
       {live.length > 0 && (
         <section className="mt-8" aria-labelledby="f-live">
-          <h2 id="f-live" className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 id="f-live" className="text-lg font-semibold tracking-tight text-white md:text-2xl">
             Live now
           </h2>
           <div className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -269,7 +267,7 @@ export function FollowingView({
 
       {offline.length > 0 && (
         <section className="mt-12" aria-labelledby="f-off">
-          <h2 id="f-off" className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 id="f-off" className="text-lg font-semibold tracking-tight text-white md:text-2xl">
             Offline
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -281,7 +279,7 @@ export function FollowingView({
                     <span className="block truncate text-sm font-semibold text-white">{c.name}</span>
                     <span className="block truncate text-xs text-text-secondary">
                       {categoryOf(c.sport).label}
-                      {c.nextStream ? ` · Next: ${c.nextStream}` : ''}
+                      {c.nextStream ? `, next stream ${c.nextStream.replace(/^Tonight/, 'tonight')}` : ''}
                     </span>
                   </span>
                 </a>
@@ -294,7 +292,7 @@ export function FollowingView({
 
       {suggestions.length > 0 && (
         <section className="mt-12" aria-labelledby="f-sugg">
-          <h2 id="f-sugg" className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 id="f-sugg" className="text-lg font-semibold tracking-tight text-white md:text-2xl">
             Channels you might like
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -305,7 +303,7 @@ export function FollowingView({
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-white">{c.name}</span>
                     <span className="block truncate text-xs text-text-secondary">
-                      {c.live ? `Live · ${formatCount(c.live.viewers)} watching` : `${formatCount(c.followers)} followers`}
+                      {c.live ? `${formatCount(c.live.viewers)} watching now` : `${formatCount(c.followers)} followers`}
                     </span>
                   </span>
                 </a>

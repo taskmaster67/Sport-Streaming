@@ -153,7 +153,7 @@ export function TopNav({
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-gradient-to-r from-accent to-dusk"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-white"
                     />
                   )}
                 </a>

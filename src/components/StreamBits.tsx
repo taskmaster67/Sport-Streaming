@@ -133,7 +133,7 @@ export function ScoreBug({ sb, className = '' }: { sb: Scoreboard; className?: s
           <span className="text-xs text-white/50">v {sb.bowling}</span>
         </div>
         {need !== null && need > 0 && ballsLeft > 0 && sb.wickets < 10 && (
-          <div className="bg-accent px-3 py-0.5 text-xs font-semibold text-canvas">
+          <div className="border-t border-white/10 px-3 py-1 text-xs font-medium text-white/85">
             Need {need} from {ballsLeft} {ballsLeft === 1 ? 'ball' : 'balls'}
           </div>
         )}
@@ -175,11 +175,6 @@ export function LiveBadge({ className = '' }: { className?: string }) {
   );
 }
 
-/** Meta line in the "27m • English • Cricket" style. */
-function Meta({ parts, className = '' }: { parts: (string | false | null | undefined)[]; className?: string }) {
-  return <p className={`truncate text-sm text-text-secondary ${className}`}>{parts.filter(Boolean).join(' • ')}</p>;
-}
-
 export function StreamCard({ channel, eager }: { channel: Channel; eager?: boolean }) {
   const live = channel.live;
   const [hover, setHover] = useState(false);
@@ -196,12 +191,11 @@ export function StreamCard({ channel, eager }: { channel: Channel; eager?: boole
         className="block rounded-lg focus-visible:outline-offset-4"
         aria-label={`${channel.name}: ${live ? live.title : 'offline'}${live?.scoreboard ? `, ${scoreLine(live.scoreboard)}` : ''}`}
       >
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-[transform,box-shadow] duration-300 group-hover:ring-white/30 motion-reduce:transition-none">
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-shadow duration-200 group-hover:ring-white/40">
           <StreamThumb
             image={live?.image ?? channel.image}
             sport={channel.sport}
             eager={eager}
-            className="transition-transform duration-500 group-hover:scale-[1.05] motion-reduce:transition-none"
           />
           {hover && clip && <StreamVideo src={clip} />}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
@@ -226,14 +220,16 @@ export function StreamCard({ channel, eager }: { channel: Channel; eager?: boole
           {channel.isYou && <span className="absolute right-2 top-2 rounded-md bg-accent px-1.5 py-0.5 text-xs font-bold text-canvas">You</span>}
         </div>
       </a>
-      <a href={href} tabIndex={-1} className="mt-2.5 line-clamp-2 text-[15px] font-bold leading-snug text-white hover:text-white/80 md:text-base">
+      <a href={href} tabIndex={-1} className="mt-3 line-clamp-2 text-[15px] font-semibold leading-snug text-white hover:underline hover:decoration-white/40 hover:underline-offset-4">
         {live ? live.title : `${channel.name} is offline`}
       </a>
-      <p className="mt-1 flex items-center gap-1 truncate text-sm font-medium text-text-subtle">
+      <p className="mt-1.5 flex items-center gap-1 truncate text-sm text-text-subtle">
         {channel.name}
         {channel.verified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-label="Verified" />}
       </p>
-      <Meta parts={[live && `${formatCount(live.viewers)} watching`, channel.language, categoryOf(channel.sport).label]} className="mt-0.5" />
+      <p className="truncate text-sm text-text-secondary">
+        {live ? `${formatCount(live.viewers)} watching in ${channel.language}` : `${formatCount(channel.followers)} followers`}
+      </p>
       {channel.youth && <YouthBadge className="mt-1.5" />}
     </article>
   );
@@ -249,28 +245,25 @@ export function CategoryCard({
   viewers: number;
   liveCount: number;
 }) {
-  const [a, b] = category.tint;
   return (
     <a href={formatHash({ tab: 'browse', sport: category.id })} className="group block rounded-lg focus-visible:outline-offset-4">
-      <div style={{ containerType: 'inline-size' }} className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-[box-shadow] duration-300 group-hover:ring-white/35">
+      <div style={{ containerType: 'inline-size' }} className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-shadow duration-200 group-hover:ring-white/40">
         <StreamThumb
           plain
           image={category.image}
           sport={category.id}
           sizes="(min-width: 1024px) 14vw, (min-width: 640px) 25vw, 45vw"
-          className="transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
         />
-        <div className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(to top, ${b} 0%, ${b}cc 22%, transparent 62%)` }} />
-        <span className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${a}, ${b})` }} aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
         {liveCount > 0 && (
-          <span className="absolute left-2 top-3 inline-flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white">
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
             <span className="h-1.5 w-1.5 rounded-full bg-live" aria-hidden="true" />
             {liveCount} live
           </span>
         )}
-        <div className="absolute inset-x-0 bottom-0 p-3 text-center">
-          <p className="font-display font-extrabold uppercase leading-[0.95] tracking-tight text-white" style={{ fontSize: 'clamp(0.95rem, 13cqw, 1.75rem)' }}>{category.label}</p>
-          <p className="mt-1.5 text-xs font-medium text-white/80">{liveCount > 0 ? `${formatCount(viewers)} watching` : 'No one live'}</p>
+        <div className="absolute inset-x-0 bottom-0 p-3.5">
+          <p className="font-display font-extrabold leading-[1.02] tracking-tight text-white" style={{ fontSize: 'clamp(1rem, 12cqw, 1.6rem)' }}>{category.label}</p>
+          <p className="mt-1 text-xs text-white/75">{liveCount > 0 ? `${formatCount(viewers)} watching` : 'No one live'}</p>
         </div>
       </div>
     </a>
@@ -283,13 +276,11 @@ export function ReplayCard({ channel, vod }: { channel: Channel; vod: PastBroadc
   return (
     <article className="group">
       <a href={href} className="block rounded-lg focus-visible:outline-offset-4" aria-label={`Replay: ${vod.title}, ${channel.name}, ${vod.duration}`}>
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-[box-shadow] duration-300 group-hover:ring-white/30">
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-shadow duration-200 group-hover:ring-white/40">
           <StreamThumb
             image={vod.image ?? channel.image}
             sport={channel.sport}
-            className="transition-transform duration-500 group-hover:scale-[1.05] motion-reduce:transition-none"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
           <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 font-score text-xs font-bold text-white">{vod.duration}</span>
           <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-black">
@@ -298,15 +289,18 @@ export function ReplayCard({ channel, vod }: { channel: Channel; vod: PastBroadc
           </span>
         </div>
       </a>
-      <a href={href} tabIndex={-1} className="mt-2.5 line-clamp-2 text-[15px] font-bold leading-snug text-white hover:text-white/80 md:text-base">
+      <a href={href} tabIndex={-1} className="mt-3 line-clamp-2 text-[15px] font-semibold leading-snug text-white hover:underline hover:decoration-white/40 hover:underline-offset-4">
         {vod.title}
       </a>
-      <Meta parts={[channel.name, `${formatCount(vod.views)} views`, vod.ago]} className="mt-1" />
+      <p className="mt-1.5 truncate text-sm text-text-subtle">{channel.name}</p>
+      <p className="truncate text-sm text-text-secondary">
+        {formatCount(vod.views)} views, {vod.ago}
+      </p>
     </article>
   );
 }
 
-/** A scheduled stream, tinted in the channel's colour with the time up top. */
+/** A scheduled stream: the time up top, the channel at the bottom. */
 export function UpcomingCard({
   channel,
   following,
@@ -317,21 +311,17 @@ export function UpcomingCard({
   onToggleFollow: () => void;
 }) {
   const href = formatHash({ tab: 'channel', channelId: channel.id });
+  const where = channel.youth ? categoryOf(channel.sport).label : `${categoryOf(channel.sport).label} in ${channel.location}`;
   return (
     <article className="group relative">
-      <a href={href} className="block rounded-xl focus-visible:outline-offset-4" aria-label={`${channel.name}, next stream ${channel.nextStream}`}>
-        <div className="relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-white/10 transition-[box-shadow] duration-300 group-hover:ring-white/30">
-          <StreamThumb plain image={channel.image} sport={channel.sport} className="grayscale transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none" />
-          <div className="absolute inset-0 mix-blend-multiply" style={{ backgroundColor: channel.color }} />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90" />
-          <div className="absolute inset-x-0 top-0 px-14 py-4 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-white/80">{channel.youth ? 'Youth sport' : channel.location}</p>
-            <p className="mt-1 font-display text-lg font-extrabold uppercase leading-tight text-white md:text-xl">{channel.nextStream}</p>
-          </div>
-          <div className="absolute inset-x-0 bottom-0 p-4 text-center">
-            <span className="mx-auto mb-2 block h-0.5 w-10 rounded-full" style={{ backgroundColor: channel.color }} aria-hidden="true" />
-            <p className="font-display text-xl font-extrabold uppercase leading-[1.02] text-white md:text-2xl">{channel.name}</p>
-            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.25em] text-white/70">{categoryOf(channel.sport).label}</p>
+      <a href={href} className="block rounded-lg focus-visible:outline-offset-4" aria-label={`${channel.name}, next stream ${channel.nextStream}`}>
+        <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-shadow duration-200 group-hover:ring-white/40">
+          <StreamThumb plain image={channel.image} sport={channel.sport} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-black/10" />
+          <span className="absolute left-3 top-3 rounded-md bg-white px-2 py-1 text-xs font-semibold text-black">{channel.nextStream}</span>
+          <div className="absolute inset-x-0 bottom-0 p-4">
+            <p className="font-display text-xl font-extrabold leading-tight tracking-tight text-white md:text-2xl">{channel.name}</p>
+            <p className="mt-1 text-sm text-white/75">{where}</p>
           </div>
         </div>
       </a>
@@ -340,7 +330,7 @@ export function UpcomingCard({
         onClick={onToggleFollow}
         aria-pressed={following}
         aria-label={following ? `Turn off alerts for ${channel.name}` : `Alert me when ${channel.name} goes live`}
-        className={`absolute right-2.5 top-2.5 flex h-11 w-11 items-center justify-center rounded-full ring-1 transition-colors ${
+        className={`absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full ring-1 transition-colors ${
           following ? 'bg-white text-black ring-white' : 'bg-black/55 text-white ring-white/25 hover:bg-black/80'
         }`}
       >
@@ -367,9 +357,9 @@ export function FollowButton({
       onClick={onToggle}
       aria-pressed={following}
       aria-label={following ? `Unfollow ${name}` : `Follow ${name}`}
-      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-bold transition-colors ${
+      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors ${
         compact ? 'w-11' : 'px-4'
-      } ${following ? 'bg-white/[0.08] text-white hover:bg-white/[0.14]' : 'bg-accent text-canvas hover:bg-accent-hover'}`}
+      } ${following ? 'bg-white/[0.1] text-white hover:bg-white/[0.16]' : 'border border-white/35 text-white hover:border-white/70 hover:bg-white/[0.06]'}`}
     >
       <Heart className={`h-4 w-4 ${following ? 'fill-current text-live' : ''}`} aria-hidden="true" />
       {!compact && <span>{following ? 'Following' : 'Follow'}</span>}

@@ -55,7 +55,7 @@ export function ChannelView({ channel, following, onToggleFollow, me, media, onS
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <ChannelAvatar channel={channel} size="lg" ring />
         <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-1.5 font-display text-xl font-extrabold tracking-tight text-white md:text-2xl">
+          <h1 className="flex items-center gap-1.5 text-lg font-semibold tracking-tight text-white md:text-2xl">
             {channel.name}
             {channel.verified && <BadgeCheck className="h-5 w-5 text-accent" aria-label="Verified" />}
           </h1>
@@ -202,7 +202,7 @@ function ChannelDetails({ channel, onNotice }: { channel: Channel; onNotice: (t:
   return (
     <div className="space-y-10 px-4 pt-2 md:px-6">
       <section aria-labelledby="about-h">
-        <h2 id="about-h" className="text-sm font-bold uppercase tracking-wider text-text-muted">
+        <h2 id="about-h" className="text-lg font-semibold tracking-tight text-white md:text-2xl">
           About {channel.name}
         </h2>
         <div className="mt-3 rounded-xl border border-white/[0.07] bg-surface p-5">
@@ -230,7 +230,7 @@ function ChannelDetails({ channel, onNotice }: { channel: Channel; onNotice: (t:
       </section>
 
       <section aria-labelledby="vods-h">
-        <h2 id="vods-h" className="text-sm font-bold uppercase tracking-wider text-text-muted">
+        <h2 id="vods-h" className="text-lg font-semibold tracking-tight text-white md:text-2xl">
           Past broadcasts
         </h2>
         {channel.vods.length === 0 ? (
@@ -255,7 +255,7 @@ function ChannelDetails({ channel, onNotice }: { channel: Channel; onNotice: (t:
                   </div>
                   <p className="mt-2.5 line-clamp-2 text-sm font-semibold text-white group-hover:text-accent">{v.title}</p>
                   <p className="mt-0.5 text-sm text-text-secondary">
-                    {formatCount(v.views)} views · {v.ago}
+                    {formatCount(v.views)} views, {v.ago}
                   </p>
                 </button>
               </li>

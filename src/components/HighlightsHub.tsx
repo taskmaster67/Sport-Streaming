@@ -22,7 +22,6 @@ export function HighlightsHub({ onPlayHighlight }: HighlightsHubProps) {
 
   return (
     <section aria-labelledby="highlights-title" className="mx-auto max-w-[1480px] px-4 py-8 md:px-10 md:py-10">
-      <span className="horizon-rule" aria-hidden="true" />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="highlights-title" className="font-display text-2xl font-extrabold tracking-tight text-white md:text-3xl">

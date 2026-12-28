@@ -66,7 +66,7 @@ export function ProfileMenu({ account, planName, onSignIn, onSignOut, onOpenPlan
         aria-expanded={open}
         aria-label={`Account: ${account.name}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-accent to-dusk font-display text-base font-extrabold text-canvas ring-offset-2 ring-offset-canvas transition-shadow hover:ring-2 hover:ring-white/40"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-accent font-display text-base font-extrabold text-canvas ring-offset-2 ring-offset-canvas transition-shadow hover:ring-2 hover:ring-white/40"
       >
         {initial}
       </button>
@@ -96,7 +96,7 @@ export function ProfileMenu({ account, planName, onSignIn, onSignOut, onOpenPlan
           </a>
           <a role="menuitem" href={formatHash({ tab: 'watchlist' })} onClick={() => setOpen(false)} className={itemClass}>
             <Bookmark className="h-4 w-4" aria-hidden="true" />
-            Watchlist
+            Saved
           </a>
           <div className="my-1 h-px bg-white/[0.08]" />
           <button

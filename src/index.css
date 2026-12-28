@@ -34,7 +34,6 @@
 
   body {
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "ss01";
     background-color: #000000;
     color: #F2F1EC;
     overflow-x: hidden;

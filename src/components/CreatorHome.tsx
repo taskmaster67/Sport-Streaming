@@ -87,36 +87,36 @@ function HeroCarousel({
 
       <div className="relative mx-auto flex min-h-[560px] max-w-[1480px] flex-col justify-end px-4 pb-10 pt-28 md:min-h-[min(80svh,760px)] md:px-10 md:pb-14">
         <div key={active.id} className="hero-fade max-w-2xl" aria-live={autoplay ? 'off' : 'polite'}>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2.5 text-sm text-white/85">
             <LiveBadge />
-            <a href={formatHash({ tab: 'browse', sport: active.sport })} className="font-semibold text-white hover:text-white/80">
-              {categoryOf(active.sport).label}
-            </a>
-            <span className="text-white/50" aria-hidden="true">•</span>
-            <span className="inline-flex items-center gap-1 text-white/85">
+            <span className="inline-flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               {formatCount(live.viewers)} watching
             </span>
-            <span className="text-white/50" aria-hidden="true">•</span>
-            <span className="text-white/85">{active.language}</span>
           </div>
           <h1
-            className="mt-3 text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]"
+            className="mt-4 font-display text-[2rem] font-extrabold leading-[1.02] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.5rem]"
             style={{ textWrap: 'balance' }}
           >
             {live.title}
           </h1>
-          <a href={href} className="mt-4 inline-flex items-center gap-2.5 text-white">
-            <ChannelAvatar channel={active} size="sm" />
-            <span className="text-base font-semibold">{active.name}</span>
-            {active.verified && <BadgeCheck className="h-4 w-4 text-accent" aria-label="Verified" />}
-            <span className="text-sm text-white/70">· {formatCount(active.followers)} followers</span>
+          <a href={href} className="group/ch mt-5 flex w-fit items-center gap-3 text-white">
+            <ChannelAvatar channel={active} size="md" />
+            <span>
+              <span className="flex items-center gap-1.5 text-base font-semibold group-hover/ch:underline group-hover/ch:underline-offset-4">
+                {active.name}
+                {active.verified && <BadgeCheck className="h-4 w-4 text-accent" aria-label="Verified" />}
+              </span>
+              <span className="block text-sm text-white/70">
+                {categoryOf(active.sport).label} in {active.language}
+              </span>
+            </span>
           </a>
-          {live.scoreboard && <ScoreBug sb={live.scoreboard} className="mt-4 w-fit" />}
-          <div className="mt-7 flex flex-wrap gap-3">
+          {live.scoreboard && <ScoreBug sb={live.scoreboard} className="mt-5 w-fit" />}
+          <div className="mt-8 flex flex-wrap gap-3">
             <a
               href={href}
-              className="inline-flex h-12 min-w-[180px] items-center justify-center gap-2 rounded-lg bg-white px-7 text-sm font-bold text-black transition-colors hover:bg-white/85"
+              className="inline-flex h-12 min-w-[168px] items-center justify-center gap-2 rounded-lg bg-white px-7 text-sm font-semibold text-black transition-colors hover:bg-white/85"
             >
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               Watch live
@@ -190,10 +190,10 @@ export function CreatorHome({ channels, followedIds, onToggleFollow, officialSlo
     <>
       {featured.length > 0 && <HeroCarousel slides={featured} followedIds={followedIds} onToggleFollow={onToggleFollow} />}
 
-      <div className="space-y-12 pt-4 md:space-y-16">
+      <div className="space-y-14 pt-6 md:space-y-20">
         {followedLive.length > 0 && (
           <section aria-labelledby="h-followed">
-            <h2 id="h-followed" className="rail-pad text-sm font-semibold uppercase tracking-wider text-text-muted">
+            <h2 id="h-followed" className="rail-pad text-lg font-semibold tracking-tight text-white md:text-2xl">
               Live from channels you follow
             </h2>
             <ul className="rail-pad no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -201,7 +201,7 @@ export function CreatorHome({ channels, followedIds, onToggleFollow, officialSlo
                 <li key={c.id} className="shrink-0">
                   <a
                     href={formatHash({ tab: 'channel', channelId: c.id })}
-                    className="flex h-14 items-center gap-2.5 rounded-full border border-white/15 pl-1.5 pr-4 hover:border-white/40 hover:bg-white/[0.04]"
+                    className="flex h-14 items-center gap-2.5 rounded-full bg-white/[0.06] pl-1.5 pr-4 hover:bg-white/[0.11]"
                   >
                     <ChannelAvatar channel={c} ring />
                     <span className="max-w-[160px]">
@@ -255,40 +255,21 @@ export function CreatorHome({ channels, followedIds, onToggleFollow, officialSlo
         )}
 
         {/* Go-live band: the platform is open to anyone */}
-        <section aria-labelledby="h-create" className="relative overflow-hidden bg-gradient-to-r from-[#0B4F75] via-[#1E3A8A] to-[#4C1D95]">
-          <div aria-hidden="true" className="absolute inset-0 opacity-40" style={{ background: 'radial-gradient(60% 120% at 85% 10%, rgba(125,211,252,0.45), transparent 60%)' }} />
-          <div className="rail-pad relative grid gap-8 py-10 md:grid-cols-[1.1fr_1fr] md:items-center md:py-14">
-            <div>
-              <h2 id="h-create" className="text-3xl font-bold tracking-tight text-white md:text-5xl">
-                Your game deserves an audience
-              </h2>
-              <p className="mt-3 max-w-lg text-base text-white/80">
-                Stream a gully final, a club meet or your coaching session. Go live from your browser, or connect OBS for
-                multi-camera shows.
-              </p>
-              <a
-                href={formatHash({ tab: 'studio' })}
-                className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 text-sm font-bold text-black hover:bg-white/85"
-              >
-                <Radio className="h-4 w-4" aria-hidden="true" />
-                Start streaming
-              </a>
-            </div>
-            <ol className="grid gap-3">
-              {[
-                ['Create your channel', 'Free, and takes a minute.'],
-                ['Set up your stream', 'Title, sport and camera or OBS.'],
-                ['Go live', 'Chat with viewers as they arrive.'],
-              ].map(([t, d], i) => (
-                <li key={t} className="flex items-center gap-4 rounded-xl bg-black/25 p-4 ring-1 ring-white/15 backdrop-blur-sm">
-                  <span className="font-score text-lg font-bold text-white">0{i + 1}</span>
-                  <span>
-                    <span className="block text-sm font-semibold text-white">{t}</span>
-                    <span className="block text-sm text-white/75">{d}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
+        <section aria-labelledby="h-create" className="relative overflow-hidden border-y border-white/[0.08] bg-surface-sunken">
+          <div className="rail-pad relative py-16 md:py-24">
+            <h2 id="h-create" className="max-w-xl font-display text-3xl font-extrabold leading-[1.04] tracking-[-0.02em] text-white md:text-5xl">
+              Your game deserves an audience
+            </h2>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-white/80">
+              Stream a gully final, a club meet or a coaching session from your phone. Anyone can start a channel, and it’s free.
+            </p>
+            <a
+              href={formatHash({ tab: 'studio' })}
+              className="mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 text-sm font-semibold text-black hover:bg-white/85"
+            >
+              <Radio className="h-4 w-4" aria-hidden="true" />
+              Start streaming
+            </a>
           </div>
         </section>
 
@@ -310,12 +291,12 @@ export function CreatorHome({ channels, followedIds, onToggleFollow, officialSlo
           <Rail id="h-follow" title="Channels to follow">
             {toFollow.map((c) => (
               <li key={c.id} className="w-[150px] shrink-0 md:w-[170px]">
-                <div className="flex h-full flex-col items-center rounded-xl border border-white/10 p-4 text-center">
+                <div className="flex h-full flex-col items-center p-2 text-center">
                   <a href={formatHash({ tab: 'channel', channelId: c.id })} className="flex flex-col items-center">
                     <ChannelAvatar channel={c} size="lg" ring />
                     <span className="mt-3 line-clamp-1 text-sm font-semibold text-white">{c.name}</span>
                     <span className="mt-0.5 text-xs text-text-secondary">
-                      {categoryOf(c.sport).label} • {formatCount(c.followers)}
+                      {formatCount(c.followers)} followers
                     </span>
                   </a>
                   <div className="mt-3">

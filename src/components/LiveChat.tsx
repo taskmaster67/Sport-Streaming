@@ -196,7 +196,7 @@ export function LiveChat({
     <section aria-label="Live chat" className={`relative flex min-h-0 flex-col bg-surface-sunken ${className}`}>
       <header className="shrink-0 border-b border-white/[0.08] px-4 py-2.5">
         <div className="flex min-h-8 items-center justify-between gap-2">
-          <h2 className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-text-subtle">
+          <h2 className="inline-flex items-center gap-2 text-base font-semibold text-white">
             <MessageSquare className="h-4 w-4" aria-hidden="true" />
             Stream chat
           </h2>

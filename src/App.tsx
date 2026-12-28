@@ -19,6 +19,7 @@ import { currentEntryWasPushed, formatHash, useHashRoute } from './hooks/useHash
 import { TopNav } from './components/TopNav';
 import { LiveScoreFlyover } from './components/LiveScoreFlyover';
 import { MatchCard } from './components/MatchCard';
+import { FilterChip } from './components/Rail';
 import { MiniPlayer } from './components/MiniPlayer';
 import { MatchBoard } from './components/MatchBoard';
 import { Freshness } from './components/Freshness';
@@ -582,21 +583,11 @@ export default function App() {
                   League and international matches produced by Ciel, in up to 4K with regional commentary.
                 </p>
               </div>
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter by sport">
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by sport">
                 {SPORTS_FILTER.map((sport) => (
-                  <button
-                    key={sport}
-                    type="button"
-                    onClick={() => setLiveSport(sport)}
-                    aria-pressed={liveSport === sport}
-                    className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
-                      liveSport === sport
-                        ? 'bg-white text-canvas'
-                        : 'bg-surface text-white/75 hover:bg-surface-hover hover:text-white'
-                    }`}
-                  >
+                  <FilterChip key={sport} active={liveSport === sport} onClick={() => setLiveSport(sport)}>
                     {sport}
-                  </button>
+                  </FilterChip>
                 ))}
               </div>
             </div>
@@ -632,7 +623,7 @@ export default function App() {
                     onClick={() => setLiveSport('All')}
                     className="mt-5 inline-flex h-11 items-center rounded-lg bg-accent px-5 text-sm font-bold text-canvas hover:bg-accent-hover"
                   >
-                    Show All Live Sports
+                    Show all live sports
                   </button>
                 </div>
               );
@@ -735,24 +726,24 @@ export default function App() {
           </div>
 
           <nav aria-label="Browse">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-text-muted">Browse</h2>
+            <h2 className="text-base font-semibold text-white">Browse</h2>
             <ul className="mt-2 text-sm text-text-secondary">
               <li><a href={formatHash({ tab: 'browse' })} className="inline-flex min-h-11 items-center hover:text-white">Browse channels</a></li>
               <li><a href={formatHash({ tab: 'live' })} className="inline-flex min-h-11 items-center hover:text-white">Pro sports</a></li>
-              <li><a href={formatHash({ tab: 'scores' })} className="inline-flex min-h-11 items-center hover:text-white">Scorecards</a></li>
-              <li><a href={formatHash({ tab: 'tournaments' })} className="inline-flex min-h-11 items-center hover:text-white">Standings</a></li>
+              <li><a href={formatHash({ tab: 'scores' })} className="inline-flex min-h-11 items-center hover:text-white">Scores</a></li>
+              <li><a href={formatHash({ tab: 'tournaments' })} className="inline-flex min-h-11 items-center hover:text-white">Tournaments</a></li>
             </ul>
           </nav>
 
           <nav aria-label="Account">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-text-muted">Account</h2>
+            <h2 className="text-base font-semibold text-white">Account</h2>
             <ul className="mt-2 text-sm text-text-secondary">
               <li><a href={formatHash({ tab: 'studio' })} className="inline-flex min-h-11 items-center hover:text-white">Creator studio</a></li>
               <li><a href={formatHash({ tab: 'following' })} className="inline-flex min-h-11 items-center hover:text-white">Following</a></li>
-              <li><a href={formatHash({ tab: 'watchlist' })} className="inline-flex min-h-11 items-center hover:text-white">My Watchlist</a></li>
+              <li><a href={formatHash({ tab: 'watchlist' })} className="inline-flex min-h-11 items-center hover:text-white">Saved</a></li>
               <li>
                 <button type="button" onClick={() => setSubscribeOpen(true)} className="inline-flex min-h-11 items-center hover:text-white">
-                  Plans &amp; Pricing
+                  Plans and pricing
                 </button>
               </li>
               <li>

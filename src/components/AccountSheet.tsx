@@ -79,8 +79,6 @@ export function AccountSheet({ onSignIn, isTaken, onClose }: AccountSheetProps) 
         >
           <X className="h-4.5 w-4.5" />
         </button>
-
-        <span className="horizon-rule" aria-hidden="true" />
         <h2 id="account-title" className="mt-3 font-display text-2xl font-extrabold tracking-tight text-white">
           Join Ciel Stream
         </h2>

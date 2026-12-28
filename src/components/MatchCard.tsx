@@ -1,4 +1,4 @@
-import { Bell, BellRing, Bookmark, Check, Play } from 'lucide-react';
+import { Bell, BellRing, Bookmark, Play } from 'lucide-react';
 import { HighlightItem, MatchItem } from '../types/sports';
 import { MatchArtwork } from './MatchArtwork';
 
@@ -32,35 +32,33 @@ export function MatchCard({
             onWatch(match);
           }
         }}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface cursor-pointer"
+        className="relative aspect-video w-full cursor-pointer overflow-hidden rounded-lg bg-surface ring-1 ring-white/10 transition-shadow duration-200 group-hover:ring-white/40"
       >
         <MatchArtwork
           imageUrl={match.imageUrl}
           visualKey={match.visualKey}
           alt={match.title}
           teamCodes={[match.home.code, match.away.code]}
-          className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
 
-        {/* Crisp white DAZN-style top-left status/time tag */}
+        {/* Same tags as community streams: red LIVE badge, or a white time tag */}
         {match.status === 'live' ? (
-          <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded bg-white px-2 py-0.5 text-xs font-bold text-canvas">
-            <span className="h-1.5 w-1.5 rounded-full bg-live" aria-hidden="true" />
-            <span>LIVE</span>
+          <div className="absolute left-2 top-2 flex items-center gap-1">
+            <span className="rounded bg-live px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Live</span>
             {match.clockLabel && (
-              <span className="font-score text-canvas/80">· {match.clockLabel}</span>
+              <span className="rounded bg-black/70 px-1.5 py-0.5 font-score text-xs font-semibold text-white">{match.clockLabel}</span>
             )}
           </div>
         ) : (
-          <div className="absolute left-3 top-3 rounded bg-white px-2 py-0.5 text-xs font-bold text-canvas">
+          <div className="absolute left-2 top-2 rounded-md bg-white px-2 py-1 text-xs font-semibold text-black">
             {match.startTimeIST}
           </div>
         )}
 
         {/* Score bug overlay for live matches */}
         {match.status === 'live' && (
-          <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+          <div className="absolute bottom-2.5 left-3 right-3 flex items-end gap-2">
             <div className="flex items-baseline gap-2.5 text-white">
               <div className="flex items-baseline gap-1.5">
                 <span className="text-xs font-semibold text-white/75">{match.home.code}</span>
@@ -73,9 +71,6 @@ export function MatchCard({
               </div>
             </div>
 
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-canvas opacity-95 transition-transform group-hover:scale-105">
-              <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
-            </span>
           </div>
         )}
       </div>
@@ -86,14 +81,12 @@ export function MatchCard({
           <button
             type="button"
             onClick={() => onWatch(match)}
-            className="block text-left font-display text-[15px] font-bold leading-snug text-white hover:text-white/80 transition-colors truncate w-full"
+            className="block w-full truncate text-left text-[15px] font-semibold leading-snug text-white hover:underline hover:decoration-white/40 hover:underline-offset-4"
           >
             {match.title}
           </button>
-          <p className="mt-0.5 text-sm text-text-secondary truncate">
-            {match.tournament} · {match.venue}
-          </p>
-          <p className="mt-0.5 text-sm text-text-muted truncate">
+          <p className="mt-1.5 truncate text-sm text-text-subtle">{match.tournament}</p>
+          <p className="truncate text-sm text-text-secondary">
             {match.statusLine}
           </p>
         </div>
@@ -107,25 +100,25 @@ export function MatchCard({
               aria-pressed={isReminded}
               className={`flex h-11 w-11 items-center justify-center rounded-md transition-colors ${
                 isReminded
-                  ? 'bg-white text-canvas'
-                  : 'bg-surface text-text-secondary hover:bg-surface-hover hover:text-white'
+                  ? 'bg-white/[0.12] text-white'
+                  : 'text-text-secondary hover:bg-white/[0.08] hover:text-white'
               }`}
             >
-              {isReminded ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+              {isReminded ? <BellRing className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
             </button>
           )}
           <button
             type="button"
             onClick={() => onToggleWatchlist(match.id)}
-            aria-label={isSaved ? `Remove ${match.title} from watchlist` : `Add ${match.title} to watchlist`}
+            aria-label={isSaved ? `Remove ${match.title} from Saved` : `Save ${match.title}`}
             aria-pressed={isSaved}
             className={`flex h-11 w-11 items-center justify-center rounded-md transition-colors ${
               isSaved
-                ? 'bg-white text-canvas'
-                : 'bg-surface text-text-secondary hover:bg-surface-hover hover:text-white'
+                ? 'bg-white/[0.12] text-white'
+                : 'text-text-secondary hover:bg-white/[0.08] hover:text-white'
             }`}
           >
-            {isSaved ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+            <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
           </button>
         </div>
       </div>

@@ -30,7 +30,7 @@ export function ProTabs({
     <div className="border-b border-white/[0.08] bg-surface-sunken">
       <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-3 px-4 md:px-10">
         <nav aria-label="Pro sports" className="no-scrollbar -mb-px flex gap-1 overflow-x-auto">
-          <span className="mr-3 hidden items-center font-display text-sm font-extrabold uppercase tracking-wider text-text-subtle sm:inline-flex">
+          <span className="mr-3 hidden items-center font-display text-sm font-extrabold text-white sm:inline-flex">
             Ciel Pro
           </span>
           {TABS.map((t) => {

@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { MatchItem, SportType } from '../types/sports';
 import { CompactMatchTile } from './CompactMatchTile';
+import { FilterChip } from './Rail';
 
 interface MatchBoardProps {
   id?: string;
@@ -53,8 +54,7 @@ export function MatchBoard({
     <section id={id} aria-labelledby={headingId} className="mx-auto max-w-[1480px] px-4 py-8 md:px-10 md:py-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <span className="horizon-rule" aria-hidden="true" />
-          <h2 id={headingId} className="mt-3 font-display text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+          <h2 id={headingId} className="text-lg font-semibold tracking-tight text-white md:text-2xl">
             {title}
             <span className="ml-2 align-middle font-score text-base font-semibold text-text-muted">{matches.length}</span>
           </h2>
@@ -79,17 +79,9 @@ export function MatchBoard({
           {sports.map((sport) => {
             const active = sport === selectedSport;
             return (
-              <button
-                key={sport}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSelectSport(sport)}
-                className={`h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
-                  active ? 'bg-white text-canvas' : 'bg-surface text-white/75 hover:bg-surface-elevated hover:text-white'
-                }`}
-              >
+              <FilterChip key={sport} active={active} onClick={() => onSelectSport(sport)}>
                 {sport}
-              </button>
+              </FilterChip>
             );
           })}
         </div>

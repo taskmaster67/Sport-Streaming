@@ -7,6 +7,7 @@ import { formatHash } from '../hooks/useHashRoute';
 import { Account } from './AccountSheet';
 import { ChannelPlayer } from './ChannelPlayer';
 import { LiveChat } from './LiveChat';
+import { FilterChip } from './Rail';
 
 export type StreamSource = 'camera' | 'screen' | 'software';
 
@@ -99,28 +100,33 @@ export function StudioView(props: StudioViewProps) {
 
   if (!account) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-14 text-center md:py-20">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-dusk text-canvas">
-          <Radio className="h-7 w-7" aria-hidden="true" />
-        </span>
-        <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-white md:text-5xl">Stream your sport</h1>
-        <p className="mx-auto mt-3 max-w-xl text-base text-text-secondary">
+      <div className="mx-auto max-w-[1480px] px-4 py-14 md:px-10 md:py-24">
+        <h1 className="max-w-2xl font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.02em] text-white md:text-6xl">
+          Stream your sport
+        </h1>
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-text-subtle md:text-lg">
           Local leagues, training sessions, analysis shows, school finals. Anyone can go live on Ciel, and a phone camera is
           enough to start.
         </p>
-        <ol className="mx-auto mt-8 grid max-w-2xl gap-3 text-left sm:grid-cols-3">
-          {['Create a free account', 'Pick a sport and a title', 'Go live from your browser'].map((s, i) => (
-            <li key={s} className="rounded-xl border border-white/[0.08] bg-surface p-4">
-              <span className="font-score text-sm font-bold text-accent">0{i + 1}</span>
-              <p className="mt-1 text-sm font-semibold text-white">{s}</p>
+        <ol className="mt-10 grid max-w-3xl gap-x-10 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-3">
+          {[
+            ['Create a free account', 'Your channel gets its own link.'],
+            ['Pick a sport and a title', 'So the right fans find you.'],
+            ['Go live from your browser', 'Or connect OBS for more cameras.'],
+          ].map(([t, d], i) => (
+            <li key={t}>
+              <span className="text-sm text-text-secondary">Step {i + 1}</span>
+              <p className="mt-1 text-base font-semibold text-white">{t}</p>
+              <p className="mt-0.5 text-sm text-text-secondary">{d}</p>
             </li>
           ))}
         </ol>
         <button
           type="button"
           onClick={onSignIn}
-          className="mt-8 inline-flex h-12 items-center rounded-lg bg-accent px-7 text-sm font-bold text-canvas hover:bg-accent-hover"
+          className="mt-10 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-7 text-sm font-semibold text-black hover:bg-white/85"
         >
+          <Radio className="h-4 w-4" aria-hidden="true" />
           Create your channel
         </button>
       </div>
@@ -272,7 +278,6 @@ function StreamSetupForm({ handle, myChannel, lastSummary, media, onMediaChange,
 
   return (
     <div className="mx-auto max-w-[1480px] px-4 py-8 md:px-10">
-      <span className="horizon-rule" aria-hidden="true" />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-white md:text-4xl">Creator studio</h1>
@@ -463,17 +468,9 @@ function StreamSetupForm({ handle, myChannel, lastSummary, media, onMediaChange,
             <legend className="text-sm font-semibold text-white">Sport</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {CATEGORIES.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setSport(c.id)}
-                  aria-pressed={sport === c.id}
-                  className={`h-11 rounded-full px-4 text-sm font-semibold transition-colors ${
-                    sport === c.id ? 'bg-white text-canvas' : 'bg-surface text-white/75 hover:bg-surface-hover hover:text-white'
-                  }`}
-                >
+                <FilterChip key={c.id} active={sport === c.id} onClick={() => setSport(c.id)}>
                   {c.label}
-                </button>
+                </FilterChip>
               ))}
             </div>
             {sportError && (
@@ -840,7 +837,7 @@ function LiveDashboard({
             </div>
 
             <fieldset className="mt-4">
-              <legend className="text-xs font-semibold uppercase tracking-wider text-text-muted">Switch source without ending</legend>
+              <legend className="text-sm text-text-secondary">Switch source without ending</legend>
               <div className="mt-2 grid gap-2 sm:grid-cols-3">
                 {SOURCES.map((s) => {
                   const current = source === s.id && (s.id === 'software' || Boolean(media));
@@ -877,7 +874,7 @@ function LiveDashboard({
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-surface p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{s.label}</dt>
+                <dt className="text-sm text-text-secondary">{s.label}</dt>
                 <dd className="mt-1 font-score text-2xl font-bold text-white">{s.value}</dd>
               </div>
             ))}

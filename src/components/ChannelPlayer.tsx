@@ -67,7 +67,7 @@ export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre
       <div className="relative aspect-video w-full overflow-hidden bg-black">
         <StreamThumb image={channel.image} sport={channel.sport} eager className="opacity-35 grayscale" sizes="(min-width: 1024px) 70vw, 100vw" />
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-          <span className="rounded bg-white/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white/80">Offline</span>
+          <span className="rounded bg-white/10 px-2 py-0.5 text-sm font-semibold text-white/80">Offline</span>
           <p className="mt-3 font-display text-xl font-extrabold text-white md:text-3xl">{channel.name} is offline</p>
           {channel.nextStream && (
             <p className="mt-1.5 text-sm text-white/75 md:text-base">Next stream: {channel.nextStream}</p>

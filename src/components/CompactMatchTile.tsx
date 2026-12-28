@@ -91,9 +91,8 @@ export function CompactMatchTile({
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2 text-xs">
           {live ? (
-            <span className="inline-flex shrink-0 items-center gap-1.5 font-bold text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-live" aria-hidden="true" />
-              LIVE
+            <span className="inline-flex shrink-0 items-center gap-1.5">
+              <span className="rounded bg-live px-1.5 py-0.5 font-bold uppercase tracking-wide text-white">Live</span>
               {match.clockLabel && <span className="font-score font-medium text-text-secondary">{match.clockLabel}</span>}
             </span>
           ) : (
