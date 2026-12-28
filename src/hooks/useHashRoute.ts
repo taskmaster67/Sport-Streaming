@@ -10,6 +10,7 @@ import { NavTab } from '../types/sports';
  *   #/browse  #/browse/Cricket sports categories and their channels
  *   #/channel/raidroom         a creator's channel (live player + chat)
  *   #/following  #/studio      followed channels, creator studio (go live)
+ *   #/s/<code>                 someone's stream, from a link they shared
  *   ...?watch=<matchId>        full-screen player open on top of the current page
  */
 
@@ -18,6 +19,8 @@ export interface Route {
   tournamentId?: string;
   sport?: string;
   channelId?: string;
+  /** Share-link code for #/s/<code>. */
+  streamCode?: string;
   watch?: string;
 }
 
@@ -27,24 +30,27 @@ export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, '');
   const [pathPart, queryPart = ''] = raw.split('?');
   const segments = pathPart.split('/').filter(Boolean);
-  const tab = (TABS as string[]).includes(segments[0] ?? '') ? (segments[0] as NavTab) : 'home';
+  const tab: NavTab =
+    segments[0] === 's' ? 'shared' : (TABS as string[]).includes(segments[0] ?? '') ? (segments[0] as NavTab) : 'home';
   const params = new URLSearchParams(queryPart);
   return {
     tab,
     tournamentId: tab === 'tournaments' && segments[1] ? decodeURIComponent(segments[1]) : undefined,
     sport: tab === 'browse' && segments[1] ? decodeURIComponent(segments[1]) : undefined,
     channelId: tab === 'channel' && segments[1] ? decodeURIComponent(segments[1]) : undefined,
+    streamCode: tab === 'shared' && segments[1] ? decodeURIComponent(segments[1]) : undefined,
     watch: params.get('watch') ?? undefined,
   };
 }
 
 export function formatHash(route: Route): string {
-  let path = route.tab === 'home' ? '#/' : `#/${route.tab}`;
+  let path = route.tab === 'home' ? '#/' : route.tab === 'shared' ? '#/s' : `#/${route.tab}`;
   if (route.tab === 'tournaments' && route.tournamentId) {
     path += `/${encodeURIComponent(route.tournamentId)}`;
   }
   if (route.tab === 'browse' && route.sport) path += `/${encodeURIComponent(route.sport)}`;
   if (route.tab === 'channel' && route.channelId) path += `/${encodeURIComponent(route.channelId)}`;
+  if (route.tab === 'shared' && route.streamCode) path += `/${encodeURIComponent(route.streamCode)}`;
   if (route.watch) path += `?watch=${encodeURIComponent(route.watch)}`;
   return path;
 }

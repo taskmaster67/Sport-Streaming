@@ -16,6 +16,7 @@ import {
 } from './types/sports';
 import { advanceLiveMatch } from './utils/liveEngine';
 import { currentEntryWasPushed, formatHash, useHashRoute } from './hooks/useHashRoute';
+import { useBroadcast } from './hooks/useBroadcast';
 import { TopNav } from './components/TopNav';
 import { LiveScoreFlyover } from './components/LiveScoreFlyover';
 import { MatchCard } from './components/MatchCard';
@@ -56,6 +57,7 @@ const BrowseView = lazy(() => import('./components/BrowseView').then((m) => ({ d
 const FollowingView = lazy(() => import('./components/BrowseView').then((m) => ({ default: m.FollowingView })));
 const ChannelView = lazy(() => import('./components/ChannelView').then((m) => ({ default: m.ChannelView })));
 const StudioView = lazy(() => import('./components/StudioView').then((m) => ({ default: m.StudioView })));
+const SharedStreamView = lazy(() => import('./components/SharedStreamView').then((m) => ({ default: m.SharedStreamView })));
 const WatchlistView = lazy(() => import('./components/WatchlistView').then((m) => ({ default: m.WatchlistView })));
 
 // Warm the most-used overlays once the browser is idle, so opening them later is instant.
@@ -356,6 +358,23 @@ export default function App() {
     }),
     [handle, account, myStream, myVods]
   );
+  // While you're live, your stream gets a link others can open to watch it.
+  const broadcast = useBroadcast(
+    Boolean(myStream),
+    media,
+    myStream
+      ? {
+          name: myChannel.name,
+          color: myChannel.color,
+          sport: myStream.sport,
+          language: myChannel.language,
+          title: myStream.title,
+          startedAt: myStream.startedAt,
+          scoreboard: myStream.scoreboard,
+          paused: myStream.paused,
+        }
+      : null
+  );
   const allChannels = useMemo(() => (account ? [myChannel, ...channels] : channels), [account, myChannel, channels]);
   const followingLiveCount = channels.filter((c) => c.live && followedIds.includes(c.id)).length;
   const channelById = (id: string) => allChannels.find((c) => c.id === id) ?? null;
@@ -412,6 +431,7 @@ export default function App() {
       browse: route.sport ? `${route.sport} streams` : 'Browse',
       following: 'Following',
       studio: 'Creator studio',
+      shared: 'Live stream',
       live: 'Pro sports',
       scores: 'Scores',
       tournaments: 'Tournaments',
@@ -666,6 +686,7 @@ export default function App() {
             onEndStream={endStream}
             onUpdateScore={(scoreboard) => setMyStream((s) => (s ? { ...s, scoreboard } : s))}
             onUpdateStream={(patch) => setMyStream((s) => (s ? { ...s, ...patch } : s))}
+            broadcast={broadcast}
             onUpdateTitle={(title) => {
               setMyStream((s) => (s ? { ...s, title } : s));
               showToast('Stream title updated');
@@ -674,6 +695,8 @@ export default function App() {
             onNotice={(t) => showToast(t)}
           />
         )}
+
+        {activeTab === 'shared' && route.streamCode && <SharedStreamView key={route.streamCode} code={route.streamCode} />}
 
         {activeTab === 'scores' && (
           <ScoresCenterView
@@ -826,7 +849,7 @@ export default function App() {
 
       {/* Floating live score pill: hidden while a player (full or mini) already shows
           the score, and on the Scores page, which lists every score itself. */}
-      {!playerOpen && !miniPlayerMatch && !['scores', 'channel', 'studio', 'browse', 'following'].includes(activeTab) && (activeTab !== 'home' || pastScoreStrip) && (
+      {!playerOpen && !miniPlayerMatch && !['scores', 'channel', 'studio', 'browse', 'following', 'shared'].includes(activeTab) && (activeTab !== 'home' || pastScoreStrip) && (
         <LiveScoreFlyover
           liveMatches={liveMatches}
           bottomRightReservePx={showScrollTop ? 70 : 16}

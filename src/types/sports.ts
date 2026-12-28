@@ -18,7 +18,8 @@ export type NavTab =
   | 'live'
   | 'scores'
   | 'tournaments'
-  | 'watchlist';
+  | 'watchlist'
+  | 'shared';
 
 export type AudioLanguage =
   | 'English'

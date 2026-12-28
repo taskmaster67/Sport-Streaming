@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Camera, Check, Copy, Eye, EyeOff, Mic, MicOff, Monitor, Pause, Play, Radio, RefreshCw, Server, ShieldCheck, Square, SwitchCamera, Users, Wifi } from 'lucide-react';
+import { Camera, Check, Copy, Eye, EyeOff, Mic, MicOff, Monitor, Pause, Play, Radio, RefreshCw, Server, Share2, ShieldCheck, Square, SwitchCamera, Users, Wifi } from 'lucide-react';
 import { CATEGORIES, Channel, ChannelSport, Scoreboard, formatCount, formatUptime } from '../data/channels';
 import { MicMeter } from './MicMeter';
 import { ScoreControls } from './ScoreControls';
@@ -8,6 +8,7 @@ import { Account } from './AccountSheet';
 import { ChannelPlayer } from './ChannelPlayer';
 import { LiveChat } from './LiveChat';
 import { FilterChip } from './Rail';
+import type { BroadcastState } from '../hooks/useBroadcast';
 
 export type StreamSource = 'camera' | 'screen' | 'software';
 
@@ -51,6 +52,8 @@ interface StudioViewProps {
   onUpdateTitle: (title: string) => void;
   onUpdateScore: (sb: Scoreboard) => void;
   onUpdateStream: (patch: Partial<MyStream>) => void;
+  /** Your stream's shareable link, while you're live. */
+  broadcast?: BroadcastState;
   onSignIn: () => void;
   onNotice: (text: string) => void;
 }
@@ -648,6 +651,7 @@ function LiveDashboard({
   onUpdateTitle,
   onUpdateScore,
   onUpdateStream,
+  broadcast,
   onSignIn,
   onNotice,
 }: StudioViewProps & { myStream: MyStream }) {
@@ -871,6 +875,8 @@ function LiveDashboard({
             </fieldset>
           </section>
 
+          {broadcast && <SharePanel broadcast={broadcast} title={myStream.title} software={source === 'software'} onNotice={onNotice} />}
+
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="rounded-xl border border-white/[0.07] bg-surface p-4">
@@ -932,5 +938,126 @@ function LiveDashboard({
         />
       </div>
     </div>
+  );
+}
+
+/** Your stream's link: copy it or send it, and see how many people are watching through it. */
+function SharePanel({
+  broadcast,
+  title,
+  software,
+  onNotice,
+}: {
+  broadcast: BroadcastState;
+  title: string;
+  software: boolean;
+  onNotice: (text: string) => void;
+}) {
+  const { status, link, watchers, error, retry } = broadcast;
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+
+  const copy = async () => {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      onNotice('Couldn’t copy. Select the link and copy it yourself.');
+    }
+  };
+
+  const share = async () => {
+    if (!link) return;
+    try {
+      await navigator.share({ title, text: `Watch live: ${title}`, url: link });
+    } catch {
+      /* closed the share sheet */
+    }
+  };
+
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const btn = 'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors';
+
+  return (
+    <section aria-labelledby="share-h" className="rounded-xl border border-white/[0.07] bg-surface p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="share-h" className="text-sm font-semibold text-white">
+          Share your stream
+        </h2>
+        {status === 'ready' && (
+          <p className="text-sm text-text-secondary" aria-live="polite">
+            {watchers === 0 ? 'No one has opened your link yet' : `${watchers} watching through your link`}
+          </p>
+        )}
+      </div>
+
+      {software ? (
+        <p className="mt-2 text-sm text-text-secondary">
+          Links work with your camera or screen. Streaming software needs a streaming server, which this prototype doesn’t
+          have yet. Switch source above to share a link.
+        </p>
+      ) : status === 'error' ? (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <p role="alert" className="text-sm text-red-300">
+            {error}
+          </p>
+          <button type="button" onClick={retry} className={`${btn} bg-white/[0.08] text-white hover:bg-white/[0.14]`}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Try again
+          </button>
+        </div>
+      ) : status !== 'ready' || !link ? (
+        <p className="mt-2 text-sm text-text-secondary" role="status">
+          Creating your link…
+        </p>
+      ) : (
+        <>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <label htmlFor="share-link" className="sr-only">
+              Stream link
+            </label>
+            <input
+              id="share-link"
+              readOnly
+              value={link}
+              onFocus={(e) => e.currentTarget.select()}
+              className="h-11 min-w-0 flex-1 rounded-lg border border-white/12 bg-canvas px-3 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            />
+            <div className="flex gap-2">
+              <button type="button" onClick={copy} className={`${btn} bg-white text-black hover:bg-white/85`}>
+                {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied ? 'Copied' : 'Copy link'}
+              </button>
+              {canShare ? (
+                <button type="button" onClick={share} className={`${btn} border border-white/35 text-white hover:border-white/70`}>
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                  Share
+                </button>
+              ) : (
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`Watch live: ${title} ${link}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${btn} border border-white/35 text-white hover:border-white/70`}
+                >
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-text-secondary">
+            Video goes straight from this device to each viewer, so keep this tab open. Works best for up to about 5 viewers.
+            The link stops when you end the stream.
+          </p>
+        </>
+      )}
+    </section>
   );
 }

@@ -9,6 +9,8 @@ interface ChannelPlayerProps {
   media?: MediaStream | null;
   theatre?: boolean;
   onToggleTheatre?: () => void;
+  /** Mirror the video (a front camera). Worked out from the camera when not given. */
+  mirror?: boolean;
 }
 
 const QUALITIES = ['Source', '1080p60', '720p', '480p'];
@@ -73,7 +75,7 @@ function MediaVideo({
  * Prototype player. Community streams show the stream's art with live
  * overlays; your own stream shows your real camera or screen.
  */
-export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre }: ChannelPlayerProps) {
+export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre, mirror }: ChannelPlayerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(true);
   // Browsers only allow sound after a tap, so streams start muted.
@@ -103,7 +105,7 @@ export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre
     return () => window.clearTimeout(t);
   }, [hint]);
 
-  const isCamera = Boolean(media) && media!.getVideoTracks()[0]?.getSettings().displaySurface === undefined;
+  const isCamera = mirror ?? (Boolean(media) && media!.getVideoTracks()[0]?.getSettings().displaySurface === undefined);
   const silentShare = Boolean(media) && media!.getAudioTracks().length === 0;
 
   const changeVolume = (v: number) => {
@@ -120,7 +122,11 @@ export function ChannelPlayer({ channel, media, theatre = false, onToggleTheatre
 
   const toggleMute = () => {
     if (muted && silentShare) {
-      setHint('This share has no sound. Share a browser tab and turn on “Share tab audio”, or share your entire screen with system audio.');
+      setHint(
+        channel.isYou
+          ? 'This share has no sound. Share a browser tab and turn on “Share tab audio”, or share your entire screen with system audio.'
+          : 'This stream has no sound.'
+      );
       return;
     }
     if (muted && volume === 0) setVolume(0.8);
