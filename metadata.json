@@ -1,0 +1,6 @@
+{
+  "name": "KhelStream",
+  "description": "Live Indian sports streaming platform with real-time cricket, kabaddi, football, hockey, and badminton scores, multi-language audio feeds, and tournament standings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
