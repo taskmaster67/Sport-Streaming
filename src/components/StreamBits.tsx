@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, Bell, BellRing, Heart, Play, ShieldCheck, Users } from 'lucide-react';
 import { Channel, PastBroadcast, Scoreboard, SportCategory, categoryOf, formatCount, formatOvers, scoreLine } from '../data/channels';
 import { formatHash } from '../hooks/useHashRoute';
@@ -97,10 +97,28 @@ export function StreamThumb({
  * A looping muted clip over the stream art. If the file is missing or the
  * browser blocks autoplay, the photo underneath stays visible.
  */
-export function StreamVideo({ src, className = '' }: { src: string; className?: string }) {
+export function StreamVideo({
+  src,
+  className = '',
+  muted = true,
+  volume = 1,
+}: {
+  src: string;
+  className?: string;
+  /** Previews stay silent; the channel player passes its own sound settings. */
+  muted?: boolean;
+  volume?: number;
+}) {
   const [ready, setReady] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.muted = muted;
+    ref.current.volume = volume;
+  }, [muted, volume]);
   return (
     <video
+      ref={ref}
       src={src}
       autoPlay
       muted
